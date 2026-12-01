@@ -1,16 +1,35 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { IMovie } from '../types';
 
-interface IMovieState {
+interface MovieState {
   favorites: IMovie[];
   contentType: string;
-  savedMoviesData: IMovie[];
 }
 
-const initialState: IMovieState = {
-  favorites: [],
+const STORAGE_KEY = 'kinoteka_favorites';
+
+function loadFavoritesFromStorage(): IMovie[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as IMovie[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFavoritesToStorage(favorites: IMovie[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+  } catch {
+    // Игнорируем ошибки хранилища
+  }
+}
+
+const initialState: MovieState = {
+  favorites: loadFavoritesFromStorage(),
   contentType: 'TOP_POPULAR_ALL',
-  savedMoviesData: [],
 };
 
 const movieSlice = createSlice({
@@ -18,17 +37,17 @@ const movieSlice = createSlice({
   initialState,
   reducers: {
     toggleFavorite: (state, action: PayloadAction<IMovie>) => {
-      const movie = action.payload;
-      const exists = state.favorites.find(fav => fav.id === movie.id);
+      const exists = state.favorites.some(movie => movie.id === action.payload.id);
       if (exists) {
-        state.favorites = state.favorites.filter(fav => fav.id !== movie.id);
+        state.favorites = state.favorites.filter(movie => movie.id !== action.payload.id);
       } else {
-        state.favorites.push(movie);
+        state.favorites.push(action.payload);
       }
+      saveFavoritesToStorage(state.favorites);
     },
     setContentType: (state, action: PayloadAction<string>) => {
       state.contentType = action.payload;
-    }
+    },
   },
 });
 

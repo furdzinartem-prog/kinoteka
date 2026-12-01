@@ -1,3 +1,4 @@
+import { DatabaseMovies } from '../components/DatabaseMovies';
 
 import { useAppSelector } from '../store/hooks';
 import MovieSection from '../components/MovieSection';
@@ -16,6 +17,7 @@ function FavoritesPage({ onOpenModal }: FavoritesPageProps) {
       ) : (
         <MovieSection title="Мое избранное" movies={favorites} onCardClick={onOpenModal} />
       )}
+      <DatabaseMovies />
     </div>
   );
 }
