@@ -1,5 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
+export type WatchStatus = 'planned' | 'watching' | 'watched';
+
 @Entity('movies')
 export class Movie {
   @PrimaryGeneratedColumn()
@@ -13,4 +15,13 @@ export class Movie {
 
   @Column({ default: '' })
   comment: string;
+
+  @Column({ type: 'varchar', default: 'planned' })
+  status: WatchStatus;
+
+  @Column({ type: 'int', default: 120 })
+  durationMinutes: number;
+
+  @Column({ type: 'varchar', nullable: true, default: null })
+  watchedAt: string | null;
 }

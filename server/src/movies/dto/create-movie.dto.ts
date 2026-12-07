@@ -1,4 +1,15 @@
-import { IsString, IsNotEmpty, IsInt, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsInt,
+  Min,
+  Max,
+  IsOptional,
+  IsIn,
+} from 'class-validator';
+import { WatchStatus } from '../movie.entity';
+
+export const WATCH_STATUSES: WatchStatus[] = ['planned', 'watching', 'watched'];
 
 export class CreateMovieDto {
   @IsString({ message: 'Название фильма должно быть строкой' })
@@ -13,4 +24,16 @@ export class CreateMovieDto {
   @IsString({ message: 'Комментарий должен быть строкой' })
   @IsNotEmpty({ message: 'Комментарий не может быть пустым' })
   comment: string;
+
+  @IsOptional()
+  @IsIn(WATCH_STATUSES, {
+    message: 'Статус должен быть одним из: planned, watching, watched',
+  })
+  status?: WatchStatus;
+
+  @IsOptional()
+  @IsInt({ message: 'Длительность должна быть целым числом в минутах' })
+  @Min(1, { message: 'Длительность не может быть меньше 1 минуты' })
+  @Max(600, { message: 'Длительность не может превышать 600 минут' })
+  durationMinutes?: number;
 }

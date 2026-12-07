@@ -9,10 +9,10 @@ import {
   Param,
   ParseIntPipe,
 } from '@nestjs/common';
-import { MoviesService } from './movies.service';
+import { MoviesService, WatchStats } from './movies.service';
 import { Movie } from './movie.entity';
 import { CreateMovieDto } from './dto/create-movie.dto';
-import { UpdateMovieDto } from './dto/update-movie.dto';
+import { UpdateMovieDto, UpdateWatchStatusDto } from './dto/update-movie.dto';
 
 @Controller('movies')
 export class MoviesController {
@@ -21,6 +21,11 @@ export class MoviesController {
   @Get()
   findAll(): Promise<Movie[]> {
     return this.moviesService.findAll();
+  }
+
+  @Get('stats')
+  getStats(): Promise<WatchStats> {
+    return this.moviesService.getStats();
   }
 
   @Get(':id')
@@ -47,6 +52,14 @@ export class MoviesController {
     @Body() dto: UpdateMovieDto,
   ): Promise<Movie> {
     return this.moviesService.updatePartial(id, dto);
+  }
+
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateWatchStatusDto,
+  ): Promise<Movie> {
+    return this.moviesService.updateStatus(id, dto.status);
   }
 
   @Delete(':id')
